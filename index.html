@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>From Stillness to Glimmer</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;}
+
+html,body{
+  margin:0;
+  padding:0;
+  width:100%;
+  min-height:100%;
+}
+
+body{
+  font-family:'Montserrat', sans-serif;
+  color:#fff;
+  background:linear-gradient(120deg,#b46a55,#cbb9a3);
+}
+
+/* BACKGROUND */
+#bgWrap{
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  overflow:hidden;
+}
+
+.bgVideo{
+  position:absolute;
+  inset:0;
+  opacity:0;
+  transition:opacity .8s ease;
+}
+
+#bgA{opacity:1;}
+
+.bgVideo video{
+  position:absolute;
+  top:50%;
+  left:50%;
+  width:130vw;
+  height:130vh;
+  transform:translate(-50%,-50%);
+  object-fit:cover;
+  pointer-events:none;
+}
+
+/* PAGE */
+#page{
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:60px 0;
+  gap:40px;
+}
+
+/* HEADER */
+#header{
+  width:90%;
+  max-width:900px;
+  text-align:center;
+}
+
+#header h1{
+  font-size:42px;
+  margin-bottom:16px;
+}
+
+#header p{
+  font-size:16px;
+  line-height:1.6;
+  opacity:.85;
+}
+
+/* START */
+#startBtn{
+  margin-top:24px;
+  padding:14px 28px;
+  font-size:18px;
+  font-weight:700;
+  cursor:pointer;
+}
+
+/* VIDEO SECTION */
+#videoSection{
+  width:90%;
+  max-width:900px;
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  gap:20px;
+}
+
+#wrap{
+  position:relative;
+  width:100%;
+  aspect-ratio:16/9;
+}
+
+#wrap video{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  border-radius:14px;
+  transition:opacity .4s ease;
+}
+
+#videoB{opacity:0;}
+
+#label{
+  position:absolute;
+  top:16px;
+  left:16px;
+  background:rgba(0,0,0,.6);
+  padding:8px 14px;
+  border-radius:8px;
+  font-size:14px;
+}
+
+/* CONTROLS */
+#controls{
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+#controls button{
+  background:rgba(0,0,0,.6);
+  color:white;
+  border:none;
+  padding:10px 14px;
+  font-size:16px;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+#progress{flex:1;}
+
+#hint{
+  font-size:14px;
+  opacity:.7;
+}
+</style>
+</head>
+
+<body>
+
+<!-- BACKGROUND -->
+<div id="bgWrap">
+  <div id="bgA" class="bgVideo">
+    <video src="glimmer.mp4" autoplay muted loop></video>
+  </div>
+  <div id="bgB" class="bgVideo">
+    <video src="posthumous_forgiveness.mp4" autoplay muted loop></video>
+  </div>
+</div>
+
+<div id="page">
+
+  <div id="header">
+    <h1>From Stillness to Glimmer</h1>
+    <p>
+      From Stillness to Glimmer is an interactive video experience that explores how productivity shifts throughout the day.
+      The project contrasts the stagnant, low-energy state of the morning with the more fluid and engaging productivity of the evening.
+    </p>
+    <button id="startBtn">İZLEMEK İÇİN TIKLA!</button>
+  </div>
+
+  <div id="videoSection">
+    <div id="wrap">
+      <div id="label">Kamera A Aktif</div>
+      <video id="videoA" src="video1.mp4"></video>
+      <video id="videoB" src="video2.mp4"></video>
+    </div>
+
+    <div id="controls">
+      <button id="playPause">⏸</button>
+      <button id="restart">⏮</button>
+      <input type="range" id="progress" value="0">
+    </div>
+
+    <div id="hint">Q = Glimmer | W = Stillness</div>
+  </div>
+
+</div>
+
+<script>
+const A = document.getElementById("videoA");
+const B = document.getElementById("videoB");
+const bgA = document.getElementById("bgA");
+const bgB = document.getElementById("bgB");
+const startBtn = document.getElementById("startBtn");
+const videoSection = document.getElementById("videoSection");
+const label = document.getElementById("label");
+const playPause = document.getElementById("playPause");
+const restart = document.getElementById("restart");
+const progress = document.getElementById("progress");
+
+let running = false;
+
+startBtn.onclick = () => {
+  videoSection.style.display = "flex";
+  startBtn.style.display = "none";
+
+  A.muted = false;
+  B.muted = true;
+
+  A.play();
+  B.play();
+
+  running = true;
+};
+
+function switchCam(cam){
+  if(!running) return;
+
+  const t = A.currentTime;
+  A.currentTime = t;
+  B.currentTime = t;
+
+  if(cam === "A"){
+    A.style.opacity = 1;
+    B.style.opacity = 0;
+
+    A.muted = false;
+    B.muted = true;
+    A.play();
+
+    bgA.style.opacity = 1;
+    bgB.style.opacity = 0;
+
+    label.innerText = "Kamera A Aktif";
+  }else{
+    A.style.opacity = 0;
+    B.style.opacity = 1;
+
+    A.muted = true;
+    B.muted = false;
+    B.play();   // <<< SESİ KESİN AÇAN SATIR
+
+    bgA.style.opacity = 0;
+    bgB.style.opacity = 1;
+
+    label.innerText = "Kamera B Aktif";
+  }
+}
+
+document.addEventListener("keydown", e => {
+  if(e.key === "q") switchCam("A");
+  if(e.key === "w") switchCam("B");
+});
+
+playPause.onclick = () => {
+  if(A.paused && B.paused){
+    A.play();
+    B.play();
+    playPause.innerText = "⏸";
+  }else{
+    A.pause();
+    B.pause();
+    playPause.innerText = "▶";
+  }
+};
+
+restart.onclick = () => {
+  A.currentTime = 0;
+  B.currentTime = 0;
+};
+
+A.addEventListener("timeupdate", () => {
+  progress.value = (A.currentTime / A.duration) * 100 || 0;
+});
+
+progress.oninput = () => {
+  const t = (progress.value / 100) * A.duration;
+  A.currentTime = t;
+  B.currentTime = t;
+};
+</script>
+
+</body>
+</html>
+
+
